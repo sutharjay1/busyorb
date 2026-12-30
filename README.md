@@ -113,6 +113,8 @@ A change of state starts from what is on screen, so it never jumps.
 ## Work on it
 
 ```bash
+git clone https://github.com/sutharjay1/busyorb.git
+cd busyorb
 npm install
 npm run dev
 ```
@@ -130,7 +132,15 @@ to `orbs.ts` with three colours and a GLSL function that returns the distance to
 
 The live site counts visits and copied commands with Kobbe. The library sends nothing.
 
+Found a bug or drew a new orb? [Open an issue](https://github.com/sutharjay1/busyorb/issues) or a pull request.
+
 ## Credits
 
-The site uses [Fluid Functionalism](https://www.fluidfunctionalism.com) components and
-[Keyline icons](https://keylineicons.com).
+Made by [Jay Suthar](https://x.com/sutharjay0). The site uses
+[Fluid Functionalism](https://www.fluidfunctionalism.com) components and [Keyline icons](https://keylineicons.com),
+both under the MIT licence.
+
+## Licence
+
+[MIT](LICENSE). The components copied into the site have their own notice in
+[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
