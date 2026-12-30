@@ -32,7 +32,7 @@ export const metadata: Metadata = {
         url: "/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Six loading orbs beside the words: Loading orbs that show what is going on",
+        alt: "Six shapes and six moons beside the words: Loading orbs that show what is going on",
       },
     ],
   },

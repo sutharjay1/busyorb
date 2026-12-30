@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { shapeNames, type BusyorbState, type ShapeName } from "busyorb"
+import { moonNames, orbNames, type BusyorbState, type ShapeName } from "busyorb"
 import { Busyorb } from "busyorb/react"
 import { InstallButton } from "@/components/install-button"
 import { ThemeButton } from "@/components/theme-button"
@@ -33,17 +33,26 @@ const states: {
 ]
 const PROGRESS = states.findIndex(({ id }) => id === "progress")
 
+const sets: { title: string; names: ShapeName[] }[] = [
+  { title: "Shapes", names: orbNames },
+  { title: "Moons", names: moonNames },
+]
+
 const heading = { fontVariationSettings: fontWeights.semibold }
 
 const sizes = [16, 24, 40, 72, 112]
 
 const options = [
-  ["shape", `"stack"`, "stack, coil, gyre, petal, merge or twist"],
+  ["shape", `"stack"`, "Any shape or moon from the picker above"],
   ["state", `"idle"`, "idle, thinking, listening, progress, done or error"],
-  ["progress", "none", "0 to 1. Colour fills the orb from the bottom"],
+  ["progress", "none", "0 to 1. Colour fills a shape, light fills a moon"],
   ["level", "0", "Loudness while listening, or a function that returns it"],
   ["size", "48", "Diameter in pixels"],
-  ["colors", "none", "Replaces deep, bright or rest"],
+  [
+    "colors",
+    "none",
+    "Replaces deep, bright and rest, or low, high, glow and night",
+  ],
   ["label", "none", "What a screen reader says"],
 ] as const
 
@@ -127,9 +136,9 @@ orb.set({ state: "done" })`
                   "max-w-[38ch] text-pretty text-muted-foreground"
                 )}
               >
-                Six small 3D orbs for React and plain JavaScript. They move
-                while you wait, fill up with progress and close when the work is
-                done.
+                Twelve small loading orbs for React and plain JavaScript. Six
+                are shapes that move and fill with colour. Six are moons that
+                fill with light.
               </p>
               <InstallButton />
             </div>
@@ -171,41 +180,50 @@ orb.set({ state: "done" })`
                 formatValue={(value) => `${value}%`}
               />
             </div>
-            <fieldset>
-              <legend className="sr-only">Shape</legend>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                {shapeNames.map((name) => (
-                  <label
-                    key={name}
-                    className={cn(
-                      typeClass("body"),
-                      "flex cursor-pointer flex-col items-center gap-3 pt-5 pb-3 text-muted-foreground capitalize select-none",
-                      corners.container,
-                      "transition-colors duration-80 hover:text-foreground",
-                      "has-checked:bg-active has-checked:text-foreground",
-                      "has-focus-visible:ring-1 has-focus-visible:ring-(--focus-ring)"
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name="shape"
-                      value={name}
-                      checked={shape === name}
-                      onChange={() => setShape(name)}
-                      className="sr-only"
-                    />
-                    <Busyorb
-                      {...orb}
-                      shape={name}
-                      size={44}
-                      role="presentation"
-                      aria-hidden
-                    />
-                    {name}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            {sets.map(({ title, names }) => (
+              <fieldset key={title}>
+                <legend
+                  className={cn(
+                    typeClass("body"),
+                    "pb-2 text-muted-foreground"
+                  )}
+                >
+                  {title}
+                </legend>
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                  {names.map((name) => (
+                    <label
+                      key={name}
+                      className={cn(
+                        typeClass("body"),
+                        "flex cursor-pointer flex-col items-center gap-3 pt-5 pb-3 text-muted-foreground capitalize select-none",
+                        corners.container,
+                        "transition-colors duration-80 hover:text-foreground",
+                        "has-checked:bg-active has-checked:text-foreground",
+                        "has-focus-visible:ring-1 has-focus-visible:ring-(--focus-ring)"
+                      )}
+                    >
+                      <input
+                        type="radio"
+                        name="shape"
+                        value={name}
+                        checked={shape === name}
+                        onChange={() => setShape(name)}
+                        className="sr-only"
+                      />
+                      <Busyorb
+                        {...orb}
+                        shape={name}
+                        size={44}
+                        role="presentation"
+                        aria-hidden
+                      />
+                      {name}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
           </div>
         </section>
 
@@ -220,9 +238,9 @@ orb.set({ state: "done" })`
                 "max-w-[56ch] text-pretty text-muted-foreground"
               )}
             >
-              Small orbs are drawn with extra samples, so thin lines stay clean.
-              All orbs on a page share one WebGL context, and the ones out of
-              view stop drawing.
+              Small shapes get extra samples so thin lines stay clean, and small
+              moons leave out the craters. All orbs on a page share one WebGL
+              context, and the ones out of view stop drawing.
             </p>
           </div>
           <div
@@ -355,7 +373,7 @@ orb.set({ state: "done" })`
           "flex flex-wrap justify-between gap-x-6 gap-y-1 text-muted-foreground"
         )}
       >
-        <span>7 KB gzipped. Draws a flat orb where there is no GPU.</span>
+        <span>11 KB gzipped. Draws a flat orb where there is no GPU.</span>
         <span>Holds still for visitors who ask for less motion.</span>
       </footer>
     </div>
