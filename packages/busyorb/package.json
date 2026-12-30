@@ -1,7 +1,7 @@
 {
   "name": "busyorb",
   "version": "0.1.0",
-  "description": "Six loading orbs that show what is happening: thinking, listening, progress, done and error.",
+  "description": "Six loading orbs and six moons that show what is happening: thinking, listening, progress, done and error.",
   "type": "module",
   "private": true,
   "sideEffects": false,

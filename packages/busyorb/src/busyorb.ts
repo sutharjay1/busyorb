@@ -1,14 +1,15 @@
-import { Motion, type Goal, type BusyorbState } from "./motion"
-import { painter, paintFlat, REACH } from "./painter"
 import { clamp01 } from "./fill"
-import { shapes, type Palette, type ShapeName } from "./shapes"
+import type { Colors, Look } from "./look"
+import type { BusyorbState, Goal, Movement } from "./motion"
+import { painter } from "./painter"
+import { shapes, type ShapeName } from "./shapes"
 
 export interface BusyorbOptions {
-  /** Which orb. */
+  /** Which orb or moon. */
   shape?: ShapeName
   /** What it shows. Defaults to "progress" when `progress` is set, else "idle". */
   state?: BusyorbState
-  /** 0 to 1. This share of the orb is coloured. */
+  /** 0 to 1. This share of the orb has its colour, or its light. */
   progress?: number | null
   /** 0 to 1, the loudness while listening. Pass a function to have it read on
    *  every frame. */
@@ -18,8 +19,9 @@ export interface BusyorbOptions {
   /** 1 is normal and 0 holds the shape still. */
   speed?: number
   paused?: boolean
-  /** Replaces some or all colours of the orb. */
-  colors?: Partial<Palette>
+  /** Replaces some or all colours of the orb. Orbs have deep, bright and rest,
+   *  and moons have low, high, glow and night. */
+  colors?: Colors
   /** The colour in the error state. */
   errorColor?: string
   /** Draws the flat version that browsers without a GPU get. */
@@ -37,13 +39,19 @@ const FRAME_MS = 1000 / 61
 class Orb {
   readonly canvas = document.createElement("canvas")
   private context = this.canvas.getContext("2d")
-  private motion: Motion
+  private family: Look["family"]
+  private motion: Movement
   visible = true
 
   constructor(public options: BusyorbOptions) {
     this.canvas.setAttribute("aria-hidden", "true")
-    this.motion = new Motion(this.goal())
+    this.family = this.look().family
+    this.motion = this.family.start(this.goal())
     this.resize()
+  }
+
+  private look() {
+    return shapes[this.options.shape ?? "stack"]
   }
 
   goal(): Goal {
@@ -57,7 +65,12 @@ class Orb {
   }
 
   resize() {
-    const box = Math.max(1, this.options.size ?? 48) * REACH
+    const { family } = this.look()
+    if (family !== this.family) {
+      this.family = family
+      this.motion = family.start(this.goal())
+    }
+    const box = Math.max(1, this.options.size ?? 48) * family.reach
     const side = Math.max(
       2,
       Math.round(box * Math.min(window.devicePixelRatio || 1, 2))
@@ -75,17 +88,16 @@ class Orb {
       errorColor = "#ff3b30",
       flat,
     } = this.options
+    const { family, colors: own } = this.look()
     const goal = this.goal()
-    const pose = still ? this.motion.settle(goal) : this.motion.step(goal, dt)
-    const scene = {
-      ...pose,
-      shape,
-      palette: { ...shapes[shape].palette, ...colors },
+    const frame = {
+      pose: still ? this.motion.settle(goal) : this.motion.step(goal, dt),
+      colors: { ...own, ...colors },
       alert: errorColor,
       side: this.canvas.width,
     }
-    if (flat || !painter().paint(this.context, scene))
-      paintFlat(this.context, scene)
+    if (flat || !painter().paint(this.context, shape, frame))
+      family.flat(this.context, frame)
   }
 }
 

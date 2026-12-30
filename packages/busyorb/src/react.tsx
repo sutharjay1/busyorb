@@ -32,7 +32,7 @@ export function Busyorb({
 }: BusyorbProps) {
   const host = useRef<HTMLSpanElement>(null)
   const orb = useRef<BusyorbHandle | null>(null)
-  const { deep, bright, rest } = colors ?? {}
+  const { deep, bright, rest, low, high, glow, night } = colors ?? {}
 
   useEffect(() => {
     const options: BusyorbOptions = {
@@ -46,7 +46,9 @@ export function Busyorb({
       errorColor,
       flat,
       colors: Object.fromEntries(
-        Object.entries({ deep, bright, rest }).filter(([, value]) => value)
+        Object.entries({ deep, bright, rest, low, high, glow, night }).filter(
+          ([, value]) => value
+        )
       ),
     }
     if (orb.current) orb.current.set(options)
@@ -64,6 +66,10 @@ export function Busyorb({
     deep,
     bright,
     rest,
+    low,
+    high,
+    glow,
+    night,
   ])
 
   useEffect(

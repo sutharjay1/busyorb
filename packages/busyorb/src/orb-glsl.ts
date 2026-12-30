@@ -1,9 +1,3 @@
-export const VERTEX = `#version 300 es
-void main() {
-  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
-  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}`
-
 const HEAD = `#version 300 es
 precision highp float;
 #define PI 3.14159265
@@ -110,22 +104,4 @@ void main() {
   color = sum / float(u_samples * u_samples);
 }`
 
-export const fragment = (shape: string) => HEAD + shape + MAIN
-
-export const UNIFORMS = [
-  "u_size",
-  "u_reach",
-  "u_px",
-  "u_time",
-  "u_energy",
-  "u_level",
-  "u_whole",
-  "u_broken",
-  "u_measured",
-  "u_fill",
-  "u_samples",
-  "u_deep",
-  "u_bright",
-  "u_rest",
-  "u_alert",
-] as const
+export const orbFragment = (shape: string) => HEAD + shape + MAIN

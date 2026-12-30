@@ -7,7 +7,7 @@
       "name": "busyorb",
       "type": "registry:component",
       "title": "Busyorb",
-      "description": "Six loading orbs that show what is happening: thinking, listening, progress, done and error.",
+      "description": "Six loading orbs and six moons that show what is happening: thinking, listening, progress, done and error.",
       "files": [
         {
           "path": "packages/busyorb/src/fill.ts",
@@ -15,19 +15,49 @@
           "target": "components/busyorb/fill.ts"
         },
         {
-          "path": "packages/busyorb/src/shapes.ts",
+          "path": "packages/busyorb/src/phase.ts",
           "type": "registry:component",
-          "target": "components/busyorb/shapes.ts"
+          "target": "components/busyorb/phase.ts"
         },
         {
-          "path": "packages/busyorb/src/glsl.ts",
+          "path": "packages/busyorb/src/look.ts",
           "type": "registry:component",
-          "target": "components/busyorb/glsl.ts"
+          "target": "components/busyorb/look.ts"
         },
         {
           "path": "packages/busyorb/src/motion.ts",
           "type": "registry:component",
           "target": "components/busyorb/motion.ts"
+        },
+        {
+          "path": "packages/busyorb/src/moon-motion.ts",
+          "type": "registry:component",
+          "target": "components/busyorb/moon-motion.ts"
+        },
+        {
+          "path": "packages/busyorb/src/orb-glsl.ts",
+          "type": "registry:component",
+          "target": "components/busyorb/orb-glsl.ts"
+        },
+        {
+          "path": "packages/busyorb/src/moon-glsl.ts",
+          "type": "registry:component",
+          "target": "components/busyorb/moon-glsl.ts"
+        },
+        {
+          "path": "packages/busyorb/src/orbs.ts",
+          "type": "registry:component",
+          "target": "components/busyorb/orbs.ts"
+        },
+        {
+          "path": "packages/busyorb/src/moons.ts",
+          "type": "registry:component",
+          "target": "components/busyorb/moons.ts"
+        },
+        {
+          "path": "packages/busyorb/src/shapes.ts",
+          "type": "registry:component",
+          "target": "components/busyorb/shapes.ts"
         },
         {
           "path": "packages/busyorb/src/color.ts",

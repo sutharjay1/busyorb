@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { levelFor, shareBelow } from "./fill"
-import { Motion, type Goal } from "./motion"
+import { OrbMotion, type Goal, type Movement } from "./motion"
 
 /** Counts points of a disc under a level, without the formula under test. */
 function countBelow(level: number, steps = 700) {
@@ -26,7 +26,7 @@ const goal = (change: Partial<Goal>): Goal => ({
   ...change,
 })
 
-function run(motion: Motion, to: Goal, seconds: number) {
+function run(motion: Movement, to: Goal, seconds: number) {
   let pose = motion.step(to, 0)
   for (let t = 0; t < seconds; t += 1 / 60) pose = motion.step(to, 1 / 60)
   return pose
@@ -51,13 +51,13 @@ describe("fill", () => {
 describe("motion", () => {
   it("starts on the given progress", () => {
     const to = goal({ progress: 0.4 })
-    const pose = new Motion(to).step(to, 0)
+    const pose = new OrbMotion(to).step(to, 0)
     expect(pose.progress).toBeCloseTo(0.4)
     expect(pose.measured).toBe(1)
   })
 
   it("never shows more than the progress it was given", () => {
-    const motion = new Motion(goal({ progress: 0.1 }))
+    const motion = new OrbMotion(goal({ progress: 0.1 }))
     let before = 0
     for (let i = 0; i < 180; i++) {
       const { progress } = motion.step(goal({ progress: 0.6 }), 1 / 60)
@@ -69,7 +69,7 @@ describe("motion", () => {
   })
 
   it("goes from thinking to progress without passing it", () => {
-    const motion = new Motion(goal({ state: "thinking", progress: 0.9 }))
+    const motion = new OrbMotion(goal({ state: "thinking", progress: 0.9 }))
     run(motion, goal({ state: "thinking" }), 1)
     expect(motion.step(goal({ progress: 0.3 }), 1 / 60).progress).toBeCloseTo(
       0.3
@@ -77,7 +77,7 @@ describe("motion", () => {
   })
 
   it("closes when done and breaks on an error", () => {
-    const motion = new Motion(goal({ progress: 0.9 }))
+    const motion = new OrbMotion(goal({ progress: 0.9 }))
     expect(run(motion, goal({ state: "done" }), 2).whole).toBeGreaterThan(0.99)
     const pose = run(motion, goal({ state: "error" }), 2)
     expect(pose.whole).toBeLessThan(0.01)

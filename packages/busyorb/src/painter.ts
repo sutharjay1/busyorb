@@ -1,22 +1,16 @@
 import { rgb } from "./color"
-import { fragment, UNIFORMS, VERTEX } from "./glsl"
-import type { Pose } from "./motion"
-import { shapes, type Palette, type ShapeName } from "./shapes"
+import type { Frame } from "./look"
+import { shapes, type ShapeName } from "./shapes"
 
-/** Half the canvas in orb radii. Loud voices and errors need the extra room. */
-export const REACH = 1.25
-
-export interface Scene extends Pose {
-  shape: ShapeName
-  palette: Palette
-  alert: string
-  /** Side of the square canvas in device pixels. */
-  side: number
-}
+const VERTEX = `#version 300 es
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`
 
 type Program = {
   program: WebGLProgram
-  at: Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>
+  uniforms: Map<string, { at: WebGLUniformLocation; whole: boolean }>
 }
 
 /** One WebGL context for the whole page. Browsers drop the oldest context after
@@ -51,10 +45,11 @@ class Painter {
   private load(gl: WebGL2RenderingContext, shape: ShapeName): Program | null {
     const known = this.programs.get(shape)
     if (known !== undefined) return known
+    const look = shapes[shape]
     const program = gl.createProgram()
     const sources = [
       [gl.VERTEX_SHADER, VERTEX],
-      [gl.FRAGMENT_SHADER, fragment(shapes[shape].glsl)],
+      [gl.FRAGMENT_SHADER, look.family.fragment(look.glsl)],
     ] as const
     for (const [type, source] of sources) {
       const shader = gl.createShader(type)
@@ -67,10 +62,14 @@ class Painter {
     gl.linkProgram(program)
     let loaded: Program | null = null
     if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const at = {} as Program["at"]
-      for (const name of UNIFORMS)
-        at[name] = gl.getUniformLocation(program, name)
-      loaded = { program, at }
+      loaded = { program, uniforms: new Map() }
+      const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+      for (let i = 0; i < count; i++) {
+        const info = gl.getActiveUniform(program, i)
+        const at = info && gl.getUniformLocation(program, info.name)
+        if (at)
+          loaded.uniforms.set(info.name, { at, whole: info.type === gl.INT })
+      }
     } else if (!gl.isContextLost()) {
       const [, shader] = gl.getAttachedShaders(program) ?? []
       console.error(
@@ -84,35 +83,37 @@ class Painter {
   }
 
   /** Draws one orb. Returns false when there is no GPU to draw it with. */
-  paint(target: CanvasRenderingContext2D, scene: Scene): boolean {
+  paint(target: CanvasRenderingContext2D, shape: ShapeName, frame: Frame) {
     const { gl, canvas } = this
     if (!gl) return false
-    const loaded = this.load(gl, scene.shape)
+    const loaded = this.load(gl, shape)
     if (!loaded) return false
-    const { side } = scene
+    const { side } = frame
     // A new canvas is 300 by 150, so look at the shorter side.
     if (canvas.height < side) canvas.width = canvas.height = side
 
-    const { program, at } = loaded
-    const diameter = side / REACH
+    const { family, values } = shapes[shape]
+    const diameter = side / family.reach
     gl.viewport(0, 0, side, side)
-    gl.useProgram(program)
-    gl.uniform1f(at.u_size, side)
-    gl.uniform1f(at.u_reach, REACH)
-    gl.uniform1f(at.u_px, 2 / diameter)
-    gl.uniform1f(at.u_time, scene.time)
-    gl.uniform1f(at.u_energy, scene.energy)
-    gl.uniform1f(at.u_level, scene.level)
-    gl.uniform1f(at.u_whole, scene.whole)
-    gl.uniform1f(at.u_broken, scene.broken)
-    gl.uniform1f(at.u_measured, scene.measured)
-    gl.uniform1f(at.u_fill, scene.fill)
-    // Fine lines on a small orb need more samples, and cost little there.
-    gl.uniform1i(at.u_samples, diameter < 70 ? 3 : diameter < 260 ? 2 : 1)
-    gl.uniform3fv(at.u_deep, rgb(scene.palette.deep))
-    gl.uniform3fv(at.u_bright, rgb(scene.palette.bright))
-    gl.uniform3fv(at.u_rest, rgb(scene.palette.rest))
-    gl.uniform3fv(at.u_alert, rgb(scene.alert))
+    gl.useProgram(loaded.program)
+    const numbers = {
+      ...frame.pose,
+      ...values,
+      ...family.detail(diameter),
+      size: side,
+      reach: family.reach,
+      px: 2 / diameter,
+    }
+    for (const [name, value] of Object.entries(numbers)) {
+      const uniform = loaded.uniforms.get(`u_${name}`)
+      if (uniform?.whole) gl.uniform1i(uniform.at, value)
+      else if (uniform) gl.uniform1f(uniform.at, value)
+    }
+    const colors = { ...frame.colors, alert: frame.alert }
+    for (const [name, value] of Object.entries(colors)) {
+      const uniform = loaded.uniforms.get(`u_${name}`)
+      if (uniform) gl.uniform3fv(uniform.at, rgb(value))
+    }
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     // WebGL counts rows from the bottom and the 2D canvas from the top.
@@ -130,60 +131,6 @@ class Painter {
     )
     return true
   }
-}
-
-/** The same states as a flat disc, for browsers without a GPU. */
-export function paintFlat(target: CanvasRenderingContext2D, scene: Scene) {
-  const { side, palette } = scene
-  const radius = (side / REACH / 2) * 0.94
-  target.clearRect(0, 0, side, side)
-  target.save()
-  target.translate(side / 2, side / 2)
-  const disc = (from = 0, to = Math.PI * 2) => {
-    target.beginPath()
-    target.arc(0, 0, radius, from, to)
-    target.fill()
-  }
-  if (scene.broken > 0.5) {
-    target.fillStyle = scene.alert
-    target.rotate(-0.53)
-    for (const way of [-1, 1]) {
-      target.save()
-      target.translate(way * radius * 0.1, way * radius * -0.13)
-      disc(
-        way > 0 ? -Math.PI / 2 : Math.PI / 2,
-        way > 0 ? Math.PI / 2 : Math.PI * 1.5
-      )
-      target.restore()
-    }
-  } else if (scene.measured > 0.5) {
-    target.fillStyle = palette.rest
-    disc()
-    target.beginPath()
-    target.rect(-radius, -scene.fill * radius, radius * 2, radius * 3)
-    target.clip()
-    target.fillStyle = palette.deep
-    disc()
-  } else {
-    target.fillStyle = palette.deep
-    disc()
-    if (scene.whole < 0.5) {
-      // A smaller disc goes round inside while the work has no known end.
-      const size = radius * (0.3 + 0.25 * scene.level)
-      const turn = scene.time * 2
-      target.fillStyle = palette.bright
-      target.beginPath()
-      target.arc(
-        Math.cos(turn) * radius * 0.45,
-        Math.sin(turn) * radius * 0.45,
-        size,
-        0,
-        Math.PI * 2
-      )
-      target.fill()
-    }
-  }
-  target.restore()
 }
 
 let shared: Painter | null = null

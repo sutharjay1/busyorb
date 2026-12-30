@@ -1,21 +1,8 @@
 import { clamp01, levelFor } from "./fill"
+import type { Pose } from "./look"
 
 export type BusyorbState =
   "idle" | "thinking" | "listening" | "progress" | "done" | "error"
-
-/** Everything one frame needs to know. */
-export interface Pose {
-  time: number
-  energy: number
-  level: number
-  whole: number
-  broken: number
-  measured: number
-  /** 0 to 1, the share that is filled. */
-  progress: number
-  /** The same as a height, from -1 to 1. */
-  fill: number
-}
 
 export interface Goal {
   state: BusyorbState
@@ -24,12 +11,21 @@ export interface Goal {
   speed: number
 }
 
+/** Turns the state someone asked for into the numbers of the next frame. */
+export interface Movement {
+  step(goal: Goal, dt: number): Pose
+  /** The end of every movement at once, for people who ask for less motion. */
+  settle(goal: Goal): Pose
+}
+
 /** Moves a value to its goal without passing it, and keeps its speed when the
  *  goal changes halfway. */
-class Spring {
-  value = 0
-  private velocity = 0
-  constructor(private stiffness: number) {}
+export class Spring {
+  velocity = 0
+  constructor(
+    private stiffness: number,
+    public value = 0
+  ) {}
   step(goal: number, dt: number) {
     const w = this.stiffness
     const offset = this.value - goal
@@ -44,7 +40,7 @@ class Spring {
   }
 }
 
-export class Motion {
+export class OrbMotion implements Movement {
   private springs = {
     energy: new Spring(6),
     level: new Spring(16),
@@ -71,7 +67,7 @@ export class Motion {
     }
   }
 
-  step(goal: Goal, dt: number): Pose {
+  step(goal: Goal, dt: number) {
     const { springs } = this
     const goals = this.goals(goal)
     // Nothing shows the old progress any more, so start from the new one
@@ -89,8 +85,7 @@ export class Motion {
     return this.pose()
   }
 
-  /** The end of every movement at once, for people who ask for less motion. */
-  settle(goal: Goal): Pose {
+  settle(goal: Goal) {
     const goals = this.goals(goal)
     for (const key of Object.keys(goals) as (keyof typeof goals)[])
       this.springs[key].jump(goals[key])
@@ -98,7 +93,7 @@ export class Motion {
     return this.pose()
   }
 
-  private pose(): Pose {
+  private pose() {
     const { energy, level, whole, broken, measured, progress } = this.springs
     return {
       time: this.time,
@@ -109,6 +104,7 @@ export class Motion {
       measured: clamp01(measured.value),
       progress: clamp01(progress.value),
       // A little past the ends, so 0 shows no colour and 1 leaves none out.
+      // The height of the colour, from -1 to 1.
       fill: levelFor(progress.value) * 1.08,
     }
   }
