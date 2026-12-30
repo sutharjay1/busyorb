@@ -5,16 +5,41 @@
   "type": "module",
   "private": true,
   "sideEffects": false,
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./react": { "types": "./dist/react.d.ts", "import": "./dist/react.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js"
+    }
   },
   "scripts": {
     "build": "tsup",
     "test": "vitest run"
   },
-  "peerDependencies": { "react": ">=18" },
-  "peerDependenciesMeta": { "react": { "optional": true } },
-  "devDependencies": { "tsup": "^8", "vitest": "^4" }
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "tsup": "^8",
+    "vitest": "^4"
+  },
+  "license": "MIT",
+  "author": "Jay Suthar (https://x.com/sutharjay0)",
+  "homepage": "https://busyorb.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sutharjay1/busyorb.git",
+    "directory": "packages/busyorb"
+  }
 }

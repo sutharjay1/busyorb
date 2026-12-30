@@ -46,5 +46,12 @@
     "tw-animate-css": "^1.5.0",
     "typescript": "^5",
     "wrangler": "^4.177.0"
+  },
+  "license": "MIT",
+  "author": "Jay Suthar (https://x.com/sutharjay0)",
+  "homepage": "https://busyorb.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sutharjay1/busyorb.git"
   }
 }
