@@ -46,6 +46,9 @@ moon.destroy()
 | `done`      | Becomes full and sends out one ring                       |
 | `error`     | A second disc slides in front, with a red ring around it  |
 
+The glow is half a radius wide on each side. If a large moon sits near the edge of the window, put
+`overflow-x: clip` on its parent so the glow does not add a scrollbar.
+
 A change of state starts from where the moon is, so it never jumps.
 
 ## Options
