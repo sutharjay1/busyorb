@@ -66,6 +66,28 @@ function pretendVoice() {
   )
 }
 
+function FooterLink({
+  href,
+  label,
+  children,
+}: {
+  href: string
+  label?: string
+  children: string
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      className="relative text-foreground underline decoration-border underline-offset-4 transition-colors duration-80 outline-none before:absolute before:-inset-x-2 before:-inset-y-3 hover:decoration-current focus-visible:ring-1 focus-visible:ring-(--focus-ring)"
+    >
+      {children}
+    </a>
+  )
+}
+
 export function Landing() {
   const corners = useShape()
   const [shape, setShape] = useState<ShapeName>("stack")
@@ -370,11 +392,22 @@ orb.set({ state: "done" })`
       <footer
         className={cn(
           typeClass("caption"),
-          "flex flex-wrap justify-between gap-x-6 gap-y-1 text-muted-foreground"
+          "flex flex-wrap items-end justify-between gap-x-6 gap-y-4 text-muted-foreground"
         )}
       >
-        <span>11 KB gzipped. Draws a flat orb where there is no GPU.</span>
-        <span>Holds still for visitors who ask for less motion.</span>
+        <div className="flex flex-col gap-1">
+          <span>11 KB gzipped. Draws a flat orb where there is no GPU.</span>
+          <span>Holds still for visitors who ask for less motion.</span>
+        </div>
+        <div className="flex gap-5">
+          <span>
+            Made by{" "}
+            <FooterLink href={site.author.url} label="@sutharjay0 on X">
+              @sutharjay0
+            </FooterLink>
+          </span>
+          <FooterLink href={site.repo}>GitHub</FooterLink>
+        </div>
       </footer>
     </div>
   )
