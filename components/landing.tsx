@@ -123,7 +123,7 @@ const moon = createMoonling(element, {
 moon.set({ state: "done" })`
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-5 pt-5 pb-10 sm:gap-16 sm:px-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 overflow-x-clip px-5 pt-5 pb-10 sm:gap-16 sm:px-8">
       <header className="flex items-center justify-between">
         <span
           className={cn(typeClass("title"), "flex items-center gap-2.5")}
