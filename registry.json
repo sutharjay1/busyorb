@@ -1,0 +1,60 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "moonling",
+  "homepage": "https://moonling.pages.dev",
+  "items": [
+    {
+      "name": "moonling",
+      "type": "registry:component",
+      "title": "Moonling",
+      "description": "Loading orbs that fill like a moon. The lit share of the disc is the progress.",
+      "files": [
+        {
+          "path": "packages/moonling/src/phase.ts",
+          "type": "registry:component",
+          "target": "components/moonling/phase.ts"
+        },
+        {
+          "path": "packages/moonling/src/worlds.ts",
+          "type": "registry:component",
+          "target": "components/moonling/worlds.ts"
+        },
+        {
+          "path": "packages/moonling/src/glsl.ts",
+          "type": "registry:component",
+          "target": "components/moonling/glsl.ts"
+        },
+        {
+          "path": "packages/moonling/src/motion.ts",
+          "type": "registry:component",
+          "target": "components/moonling/motion.ts"
+        },
+        {
+          "path": "packages/moonling/src/color.ts",
+          "type": "registry:component",
+          "target": "components/moonling/color.ts"
+        },
+        {
+          "path": "packages/moonling/src/painter.ts",
+          "type": "registry:component",
+          "target": "components/moonling/painter.ts"
+        },
+        {
+          "path": "packages/moonling/src/moonling.ts",
+          "type": "registry:component",
+          "target": "components/moonling/moonling.ts"
+        },
+        {
+          "path": "packages/moonling/src/index.ts",
+          "type": "registry:component",
+          "target": "components/moonling/index.ts"
+        },
+        {
+          "path": "packages/moonling/src/react.tsx",
+          "type": "registry:component",
+          "target": "components/moonling/react.tsx"
+        }
+      ]
+    }
+  ]
+}
