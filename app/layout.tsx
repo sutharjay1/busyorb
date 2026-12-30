@@ -59,7 +59,7 @@ export default function RootLayout({
         {process.env.NODE_ENV === "production" && (
           <Script
             src="https://app.kobbe.io/tracker.js"
-            data-token="17b60bfe.sVHsDPomyh-yKVHzUVA5Wz0t7wxh_peB"
+            data-token="8e66537f.-tAYNmDMupr2vpUWq3mBw-SCmcvmhNFF"
             data-campaigns="true"
             strategy="afterInteractive"
           />
