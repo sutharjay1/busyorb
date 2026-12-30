@@ -1,0 +1,5 @@
+export { createBusyorb } from "./busyorb"
+export type { BusyorbHandle, BusyorbOptions } from "./busyorb"
+export type { BusyorbState } from "./motion"
+export { shapeNames, shapes } from "./shapes"
+export type { Palette, ShapeName } from "./shapes"

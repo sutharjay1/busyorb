@@ -1,46 +1,46 @@
-import { Motion, type Goal, type MoonlingState } from "./motion"
+import { Motion, type Goal, type BusyorbState } from "./motion"
 import { painter, paintFlat, REACH } from "./painter"
-import { clamp01 } from "./phase"
-import { worlds, type Palette, type WorldName } from "./worlds"
+import { clamp01 } from "./fill"
+import { shapes, type Palette, type ShapeName } from "./shapes"
 
-export interface MoonlingOptions {
-  /** What the moon is made of. */
-  world?: WorldName
+export interface BusyorbOptions {
+  /** Which orb. */
+  shape?: ShapeName
   /** What it shows. Defaults to "progress" when `progress` is set, else "idle". */
-  state?: MoonlingState
-  /** 0 to 1. This share of the disc is lit. */
+  state?: BusyorbState
+  /** 0 to 1. This share of the orb is coloured. */
   progress?: number | null
   /** 0 to 1, the loudness while listening. Pass a function to have it read on
    *  every frame. */
   level?: number | (() => number)
-  /** Diameter of the moon in CSS pixels. The glow falls outside of it. */
+  /** Diameter in CSS pixels. */
   size?: number
-  /** 1 is normal and 0 stops the turning. */
+  /** 1 is normal and 0 holds the shape still. */
   speed?: number
   paused?: boolean
-  /** Replaces some or all colours of the world. */
+  /** Replaces some or all colours of the orb. */
   colors?: Partial<Palette>
-  /** The ring around the moon in the error state. */
+  /** The colour in the error state. */
   errorColor?: string
   /** Draws the flat version that browsers without a GPU get. */
   flat?: boolean
 }
 
-export interface MoonlingHandle {
+export interface BusyorbHandle {
   /** Changes the given options and keeps the others. */
-  set(options: MoonlingOptions): void
+  set(options: BusyorbOptions): void
   destroy(): void
 }
 
 const FRAME_MS = 1000 / 61
 
-class Moon {
+class Orb {
   readonly canvas = document.createElement("canvas")
   private context = this.canvas.getContext("2d")
   private motion: Motion
   visible = true
 
-  constructor(public options: MoonlingOptions) {
+  constructor(public options: BusyorbOptions) {
     this.canvas.setAttribute("aria-hidden", "true")
     this.motion = new Motion(this.goal())
     this.resize()
@@ -70,17 +70,17 @@ class Moon {
   paint(dt: number, still: boolean) {
     if (!this.context) return
     const {
-      world = "chalk",
+      shape = "stack",
       colors,
-      errorColor = "#ff4d3d",
+      errorColor = "#ff3b30",
       flat,
     } = this.options
     const goal = this.goal()
     const pose = still ? this.motion.settle(goal) : this.motion.step(goal, dt)
     const scene = {
       ...pose,
-      world,
-      palette: { ...worlds[world].palette, ...colors },
+      shape,
+      palette: { ...shapes[shape].palette, ...colors },
       alert: errorColor,
       side: this.canvas.width,
     }
@@ -89,8 +89,8 @@ class Moon {
   }
 }
 
-// One loop draws every moon on the page, and stops when none can be seen.
-const moons = new Set<Moon>()
+// One loop draws every orb on the page, and stops when none can be seen.
+const orbs = new Set<Orb>()
 let frame = 0
 let last = 0
 let watcher: IntersectionObserver | null = null
@@ -101,8 +101,8 @@ function tick(now: number) {
   if (now - last >= FRAME_MS) {
     const dt = Math.min((now - last) / 1000, 0.05)
     last = now
-    for (const moon of moons) {
-      if (moon.visible && !moon.options.paused) moon.paint(dt, false)
+    for (const orb of orbs) {
+      if (orb.visible && !orb.options.paused) orb.paint(dt, false)
     }
   }
   wake()
@@ -110,8 +110,8 @@ function tick(now: number) {
 
 function wake() {
   if (frame || calm?.matches || document.hidden) return
-  for (const moon of moons) {
-    if (moon.visible && !moon.options.paused) {
+  for (const orb of orbs) {
+    if (orb.visible && !orb.options.paused) {
       frame = requestAnimationFrame(tick)
       return
     }
@@ -119,9 +119,9 @@ function wake() {
 }
 
 function repaint() {
-  for (const moon of moons) {
-    moon.resize()
-    moon.paint(0, !!calm?.matches)
+  for (const orb of orbs) {
+    orb.resize()
+    orb.paint(0, !!calm?.matches)
   }
   wake()
 }
@@ -131,8 +131,8 @@ function start() {
   watcher = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
-        for (const moon of moons)
-          if (moon.canvas === target) moon.visible = isIntersecting
+        for (const orb of orbs)
+          if (orb.canvas === target) orb.visible = isIntersecting
       }
       wake()
     },
@@ -154,34 +154,34 @@ function stop() {
   window.removeEventListener("resize", repaint)
 }
 
-/** Puts a moon in the middle of an element. */
-export function createMoonling(
+/** Puts an orb in the middle of an element. */
+export function createBusyorb(
   element: HTMLElement,
-  options: MoonlingOptions = {}
-): MoonlingHandle {
+  options: BusyorbOptions = {}
+): BusyorbHandle {
   start()
-  const moon = new Moon(options)
+  const orb = new Orb(options)
   if (getComputedStyle(element).position === "static")
     element.style.position = "relative"
-  element.append(moon.canvas)
-  moons.add(moon)
-  watcher?.observe(moon.canvas)
-  moon.paint(0, !!calm?.matches)
+  element.append(orb.canvas)
+  orbs.add(orb)
+  watcher?.observe(orb.canvas)
+  orb.paint(0, !!calm?.matches)
   wake()
 
   return {
     set(next) {
-      moon.options = { ...moon.options, ...next }
-      moon.resize()
-      const still = !!calm?.matches || !!moon.options.paused
-      if (still || !frame) moon.paint(0, still)
+      orb.options = { ...orb.options, ...next }
+      orb.resize()
+      const still = !!calm?.matches || !!orb.options.paused
+      if (still || !frame) orb.paint(0, still)
       wake()
     },
     destroy() {
-      watcher?.unobserve(moon.canvas)
-      moons.delete(moon)
-      moon.canvas.remove()
-      if (moons.size === 0) stop()
+      watcher?.unobserve(orb.canvas)
+      orbs.delete(orb)
+      orb.canvas.remove()
+      if (orbs.size === 0) stop()
     },
   }
 }

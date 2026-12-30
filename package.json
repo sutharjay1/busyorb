@@ -1,5 +1,5 @@
 {
-  "name": "moonling-site",
+  "name": "busyorb-site",
   "version": "0.1.0",
   "type": "module",
   "private": true,
@@ -10,13 +10,13 @@
     "predev": "npm run registry",
     "dev": "next dev",
     "build": "npm run registry && next build",
-    "build:lib": "npm run build -w moonling",
-    "test": "npm test -w moonling",
+    "build:lib": "npm run build -w busyorb",
+    "test": "npm test -w busyorb",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "registry": "shadcn build",
-    "deploy": "npm run build && wrangler pages deploy out --project-name moonling --branch main"
+    "deploy": "npm run build && wrangler pages deploy out --project-name busyorb --branch main"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

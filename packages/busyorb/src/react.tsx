@@ -2,21 +2,21 @@
 
 import { useEffect, useRef, type ComponentProps } from "react"
 import {
-  createMoonling,
-  type MoonlingHandle,
-  type MoonlingOptions,
-} from "./moonling"
-import { clamp01 } from "./phase"
+  createBusyorb,
+  type BusyorbHandle,
+  type BusyorbOptions,
+} from "./busyorb"
+import { clamp01 } from "./fill"
 
-export interface MoonlingProps
-  extends MoonlingOptions, Omit<ComponentProps<"span">, "children" | "ref"> {
-  /** Says what is loading. Without it a moon that shows no progress is hidden
+export interface BusyorbProps
+  extends BusyorbOptions, Omit<ComponentProps<"span">, "children" | "ref"> {
+  /** Says what is loading. Without it an orb that shows no progress is hidden
    *  from screen readers, so put the words next to it. */
   label?: string
 }
 
-export function Moonling({
-  world,
+export function Busyorb({
+  shape,
   state,
   progress,
   level,
@@ -28,15 +28,15 @@ export function Moonling({
   flat,
   label,
   style,
-  ...rest
-}: MoonlingProps) {
+  ...props
+}: BusyorbProps) {
   const host = useRef<HTMLSpanElement>(null)
-  const moon = useRef<MoonlingHandle | null>(null)
-  const { low, high, glow, night } = colors ?? {}
+  const orb = useRef<BusyorbHandle | null>(null)
+  const { deep, bright, rest } = colors ?? {}
 
   useEffect(() => {
-    const options: MoonlingOptions = {
-      world,
+    const options: BusyorbOptions = {
+      shape,
       state,
       progress,
       level,
@@ -46,13 +46,13 @@ export function Moonling({
       errorColor,
       flat,
       colors: Object.fromEntries(
-        Object.entries({ low, high, glow, night }).filter(([, value]) => value)
+        Object.entries({ deep, bright, rest }).filter(([, value]) => value)
       ),
     }
-    if (moon.current) moon.current.set(options)
-    else if (host.current) moon.current = createMoonling(host.current, options)
+    if (orb.current) orb.current.set(options)
+    else if (host.current) orb.current = createBusyorb(host.current, options)
   }, [
-    world,
+    shape,
     state,
     progress,
     level,
@@ -61,16 +61,15 @@ export function Moonling({
     paused,
     errorColor,
     flat,
-    low,
-    high,
-    glow,
-    night,
+    deep,
+    bright,
+    rest,
   ])
 
   useEffect(
     () => () => {
-      moon.current?.destroy()
-      moon.current = null
+      orb.current?.destroy()
+      orb.current = null
     },
     []
   )
@@ -93,7 +92,7 @@ export function Moonling({
   return (
     <span
       {...role}
-      {...rest}
+      {...props}
       ref={host}
       style={{
         position: "relative",

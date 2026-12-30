@@ -20,8 +20,8 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "moonling": ["./packages/moonling/src/index.ts"],
-      "moonling/react": ["./packages/moonling/src/react.tsx"]
+      "busyorb": ["./packages/busyorb/src/index.ts"],
+      "busyorb/react": ["./packages/busyorb/src/react.tsx"]
     }
   },
   "include": [
