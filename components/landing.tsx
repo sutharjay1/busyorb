@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { worldNames, type MoonlingState, type WorldName } from "moonling"
-import { Moonling } from "moonling/react"
+import { shapeNames, type BusyorbState, type ShapeName } from "busyorb"
+import { Busyorb } from "busyorb/react"
 import { InstallButton } from "@/components/install-button"
 import { ThemeButton } from "@/components/theme-button"
 import { CodeBlock } from "@/components/ui/code-block"
@@ -16,57 +16,34 @@ import { installCommand, site } from "@/lib/site"
 import { typeClass } from "@/lib/type-scale"
 import { cn } from "@/lib/utils"
 
-type Shown = Exclude<MoonlingState, "idle">
-
 const states: {
-  id: Shown
+  id: Exclude<BusyorbState, "idle">
   label: string
-  headline: (percent: number) => [string, string]
   line: (percent: number) => string
 }[] = [
+  { id: "thinking", label: "Thinking", line: () => "Reading 12 files" },
+  { id: "listening", label: "Listening", line: () => "Listening" },
   {
     id: "progress",
     label: "Progress",
-    headline: (percent) => [`${percent}% done,`, `${percent}% lit`],
     line: (percent) => `Uploading photos, ${percent}%`,
   },
-  {
-    id: "thinking",
-    label: "Thinking",
-    headline: () => ["No end in sight?", "Light goes round"],
-    line: () => "Reading 12 files",
-  },
-  {
-    id: "listening",
-    label: "Listening",
-    headline: () => ["Speak up and", "the glow grows"],
-    line: () => "Listening",
-  },
-  {
-    id: "done",
-    label: "Done",
-    headline: () => ["Finished means", "a full moon"],
-    line: () => "Photos uploaded",
-  },
-  {
-    id: "error",
-    label: "Error",
-    headline: () => ["Failed means", "an eclipse"],
-    line: () => "Upload failed",
-  },
+  { id: "done", label: "Done", line: () => "Photos uploaded" },
+  { id: "error", label: "Error", line: () => "Upload failed" },
 ]
+const PROGRESS = states.findIndex(({ id }) => id === "progress")
 
 const heading = { fontVariationSettings: fontWeights.semibold }
 
 const sizes = [16, 24, 40, 72, 112]
 
 const options = [
-  ["world", `"chalk"`, "chalk, tide, ember, gale, frost or etch"],
-  ["progress", "none", "0 to 1. This share of the disc is lit"],
+  ["shape", `"stack"`, "stack, coil, gyre, petal, merge or twist"],
   ["state", `"idle"`, "idle, thinking, listening, progress, done or error"],
+  ["progress", "none", "0 to 1. Colour fills the orb from the bottom"],
   ["level", "0", "Loudness while listening, or a function that returns it"],
-  ["size", "48", "Diameter in pixels. The glow falls outside of it"],
-  ["colors", "none", "Replaces low, high, glow or night"],
+  ["size", "48", "Diameter in pixels"],
+  ["colors", "none", "Replaces deep, bright or rest"],
   ["label", "none", "What a screen reader says"],
 ] as const
 
@@ -81,20 +58,19 @@ function pretendVoice() {
 }
 
 export function Landing() {
-  const shape = useShape()
-  const [world, setWorld] = useState<WorldName>("chalk")
+  const corners = useShape()
+  const [shape, setShape] = useState<ShapeName>("stack")
   const [stateIndex, setStateIndex] = useState(0)
   const [percent, setPercent] = useState(40)
   const [language, setLanguage] = useState(0)
 
   const state = states[stateIndex]
-  const moon = {
-    world,
+  const orb = {
+    shape,
     state: state.id,
     progress: state.id === "progress" ? percent / 100 : undefined,
     level: pretendVoice,
   }
-  const headline = state.headline(percent)
   const shown =
     state.id === "progress"
       ? {
@@ -104,23 +80,23 @@ export function Landing() {
       : { react: `state="${state.id}"`, plain: `state: "${state.id}"` }
   const level = state.id === "listening"
 
-  const react = `import { Moonling } from "@/components/moonling/react"
+  const react = `import { Busyorb } from "@/components/busyorb/react"
 
-<Moonling
-  world="${world}"
+<Busyorb
+  shape="${shape}"
   ${shown.react}${level ? "\n  level={() => mic.volume}" : ""}
   size={48}
-  label="Uploading photos"
+  label="${state.line(0).split(",")[0]}"
 />`
-  const plain = `import { createMoonling } from "@/components/moonling"
+  const plain = `import { createBusyorb } from "@/components/busyorb"
 
-const moon = createMoonling(element, {
-  world: "${world}",
+const orb = createBusyorb(element, {
+  shape: "${shape}",
   ${shown.plain},${level ? "\n  level: () => mic.volume," : ""}
   size: 48,
 })
 
-moon.set({ state: "done" })`
+orb.set({ state: "done" })`
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 overflow-x-clip px-5 pt-5 pb-10 sm:gap-16 sm:px-8">
@@ -129,7 +105,7 @@ moon.set({ state: "done" })`
           className={cn(typeClass("title"), "flex items-center gap-2.5")}
           style={heading}
         >
-          <Moonling world={world} state="idle" size={20} />
+          <Busyorb shape={shape} state="idle" size={20} />
           {site.name}
         </span>
         <ThemeButton />
@@ -140,14 +116,10 @@ moon.set({ state: "done" })`
           <div className="grid items-center gap-x-6 gap-y-12 sm:grid-cols-[1fr_auto]">
             <div className="flex flex-col items-start gap-5 max-sm:order-2">
               <h1
-                className="text-[length:clamp(2.25rem,7.2vw,3.25rem)] leading-[1.08] tabular-nums"
+                className="max-w-[12ch] text-[length:clamp(2.25rem,7.2vw,3.25rem)] leading-[1.08] text-balance"
                 style={heading}
               >
-                {headline.map((part) => (
-                  <span key={part} className="block whitespace-nowrap">
-                    {part}
-                  </span>
-                ))}
+                Loading orbs that show what is going on
               </h1>
               <p
                 className={cn(
@@ -155,17 +127,14 @@ moon.set({ state: "done" })`
                   "max-w-[38ch] text-pretty text-muted-foreground"
                 )}
               >
-                Moonling draws loading orbs as small moons. The lit share of the
-                disc is the progress, so people can read it at a glance.
+                Six small 3D orbs for React and plain JavaScript. They move
+                while you wait, fill up with progress and close when the work is
+                done.
               </p>
               <InstallButton />
             </div>
             <div className="flex justify-center py-6 sm:p-4">
-              <Moonling
-                {...moon}
-                size={264}
-                label={`A moon that shows: ${state.line(percent)}`}
-              />
+              <Busyorb {...orb} size={264} label={state.line(percent)} />
             </div>
           </div>
 
@@ -197,21 +166,21 @@ moon.set({ state: "done" })`
                 value={percent}
                 onChange={(value) => {
                   setPercent(value as number)
-                  setStateIndex(0)
+                  setStateIndex(PROGRESS)
                 }}
                 formatValue={(value) => `${value}%`}
               />
             </div>
             <fieldset>
-              <legend className="sr-only">World</legend>
+              <legend className="sr-only">Shape</legend>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                {worldNames.map((name) => (
+                {shapeNames.map((name) => (
                   <label
                     key={name}
                     className={cn(
                       typeClass("body"),
                       "flex cursor-pointer flex-col items-center gap-3 pt-5 pb-3 text-muted-foreground capitalize select-none",
-                      shape.container,
+                      corners.container,
                       "transition-colors duration-80 hover:text-foreground",
                       "has-checked:bg-active has-checked:text-foreground",
                       "has-focus-visible:ring-1 has-focus-visible:ring-(--focus-ring)"
@@ -219,15 +188,15 @@ moon.set({ state: "done" })`
                   >
                     <input
                       type="radio"
-                      name="world"
+                      name="shape"
                       value={name}
-                      checked={world === name}
-                      onChange={() => setWorld(name)}
+                      checked={shape === name}
+                      onChange={() => setShape(name)}
                       className="sr-only"
                     />
-                    <Moonling
-                      {...moon}
-                      world={name}
+                    <Busyorb
+                      {...orb}
+                      shape={name}
                       size={44}
                       role="presentation"
                       aria-hidden
@@ -251,14 +220,14 @@ moon.set({ state: "done" })`
                 "max-w-[56ch] text-pretty text-muted-foreground"
               )}
             >
-              Small moons leave out the craters and clouds and keep the phase.
-              All moons on a page share one WebGL context, and the ones out of
+              Small orbs are drawn with extra samples, so thin lines stay clean.
+              All orbs on a page share one WebGL context, and the ones out of
               view stop drawing.
             </p>
           </div>
           <div
             className={cn(
-              shape.container,
+              corners.container,
               "flex flex-col gap-8 bg-surface-2 p-6 shadow-surface-2 sm:p-8"
             )}
           >
@@ -268,7 +237,7 @@ moon.set({ state: "done" })`
                 "flex items-center gap-2.5 tabular-nums"
               )}
             >
-              <Moonling {...moon} size={16} role="presentation" aria-hidden />
+              <Busyorb {...orb} size={16} role="presentation" aria-hidden />
               {state.line(percent)}
             </p>
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-8">
@@ -277,8 +246,8 @@ moon.set({ state: "done" })`
                   key={size}
                   className="flex flex-col items-center gap-4 max-sm:last:hidden"
                 >
-                  <Moonling
-                    {...moon}
+                  <Busyorb
+                    {...orb}
                     size={size}
                     role="presentation"
                     aria-hidden
@@ -330,7 +299,7 @@ moon.set({ state: "done" })`
             </Tabs>
             <CodeBlock
               code={language === 0 ? react : plain}
-              title={language === 0 ? "upload.tsx" : "upload.js"}
+              title={language === 0 ? "loading.tsx" : "loading.js"}
               onCopy={() =>
                 track("copied", {
                   what: language === 0 ? "react" : "javascript",
@@ -386,7 +355,7 @@ moon.set({ state: "done" })`
           "flex flex-wrap justify-between gap-x-6 gap-y-1 text-muted-foreground"
         )}
       >
-        <span>7 KB gzipped. Draws a flat moon where there is no GPU.</span>
+        <span>7 KB gzipped. Draws a flat orb where there is no GPU.</span>
         <span>Holds still for visitors who ask for less motion.</span>
       </footer>
     </div>

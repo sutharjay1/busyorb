@@ -1,9 +1,9 @@
 export const site = {
-  name: "Moonling",
-  url: "https://moonling.pages.dev",
-  title: "Moonling: loading orbs that fill like a moon",
+  name: "Busyorb",
+  url: "https://busyorb.pages.dev",
+  title: "Busyorb: loading orbs that show what is going on",
   description:
-    "Loading orbs for the web that fill like a moon. The lit share of the disc is the progress. Six worlds, six states, no dependencies.",
+    "Six 3D loading orbs for React and plain JavaScript. They show thinking, listening, progress, done and error, and need no other packages.",
 }
 
-export const installCommand = `npx shadcn@latest add ${site.url}/r/moonling.json`
+export const installCommand = `npx shadcn@latest add ${site.url}/r/busyorb.json`
